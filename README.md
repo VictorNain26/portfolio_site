@@ -3,8 +3,11 @@
 Site de Victor Lenain, développeur à Paris : <https://www.victorlenain.fr>
 
 Site [Astro](https://astro.build) déployé sur Vercel : une page d'accueil, une
-page projets, un blog en MDX, tous statiques, et une seule route rendue à la
-demande, `/api/ask`, l'assistant IA qui répond sur Victor et son code.
+page projets, toutes deux statiques, et une seule route rendue à la demande,
+`/api/ask`, l'assistant IA qui répond sur Victor et son code. L'assistant suit
+la pile de l'AI SDK : `streamText` et un flux de messages UI côté serveur,
+`useChat` dans une île React côté page, Mistral comme modèle, Upstash pour les
+quotas et les conversations, Vercel BotID contre les bots.
 
 ## Démarrer
 
@@ -14,19 +17,10 @@ cp .env.example .env  # clés de l'assistant, voir les commentaires du fichier
 npm run dev
 ```
 
-## Publier un article
-
-Ajouter `src/content/posts/<AAAA-MM-JJ>-<slug>.mdx` avec `title`, `summary`,
-`publishedAt` et `tags` en frontmatter, puis merger sur `master`. Un article
-daté dans le futur se publie seul à sa date : `.github/workflows/sync.yml`
-redéploie le site dès qu'il la voit passée. Ce workflow est planifié toutes les
-15 minutes, mais GitHub retarde ses crons : l'ancien horaire tournait en
-pratique toutes les 3 à 4 heures. `workflow_dispatch` le lance à la main.
-
 ## Ajouter un projet
 
-Mettre le topic `portfolio` sur un dépôt public : l'assistant le lit dans les 10
-minutes, et il apparaît sur `/projets` au passage suivant de `sync.yml`. Une
+Mettre le topic `portfolio` sur un dépôt public : au passage suivant de
+`sync.yml`, il apparaît sur `/projets` et l'assistant lit son README. Une
 description « Nom — accroche » lui donne son nom, sinon c'est celui du dépôt ;
 ses autres topics font sa stack.
 
@@ -58,11 +52,11 @@ précédent, puis corriger sur `master`.
    `vercel promote <url>`.
 
 Tant que le rollback dure, Vercel n'assigne plus le domaine aux nouveaux
-déploiements : ni un merge ni `sync.yml` ne passent en ligne, et un article
-programmé ne paraît pas. Le déploiement restauré garde les variables
-d'environnement de son build : une clé changée depuis (Mistral, Upstash,
-Langfuse) ne l'atteint pas, et une clé révoquée le casse. Les données Upstash,
-quotas et conversations, ne reviennent pas en arrière.
+déploiements : ni un merge ni `sync.yml` ne passent en ligne. Le déploiement
+restauré garde les variables d'environnement de son build : une clé changée
+depuis (Mistral, Upstash, Langfuse) ne l'atteint pas, et une clé révoquée le
+casse. Les données Upstash, quotas et conversations, ne reviennent pas en
+arrière.
 
 Un déploiement de production qui échoue `validate` ou `smoke (production)`, les
 Deployment Checks du projet, reste hors ligne et l'ancien continue de servir :
